@@ -1,0 +1,7 @@
+streamlit
+numpy
+Pillow
+joblib
+scikit-learn
+tensorflow-cpu==2.18.0
+h5py

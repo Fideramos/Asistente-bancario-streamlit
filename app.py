@@ -2,6 +2,7 @@ import re
 import sys
 import unicodedata
 import tempfile
+import urllib.request
 from pathlib import Path
 
 import streamlit as st
@@ -14,10 +15,11 @@ from tensorflow.keras.applications.resnet50 import preprocess_input
 BASE = Path(__file__).resolve().parent
 RUTA_MODULO = BASE / "modulo_asistente_bancario.py"
 RUTA_SVM = BASE / "modelo_intenciones_svm_v2.joblib"
-RUTA_RESNET = BASE / "resnet50_bancario_avance3.keras"
+RUTA_RESNET = Path(tempfile.gettempdir()) / "resnet50_bancario_avance3.keras"
+URL_RESNET = "https://github.com/Fideramos/Asistente-bancario-streamlit/releases/download/v1.0.0/resnet50_bancario_avance3.keras"
 RUTA_INTEGRACION = BASE / "funciones_integracion_asistente.py"
 
-for ruta in (RUTA_MODULO, RUTA_SVM, RUTA_RESNET, RUTA_INTEGRACION):
+for ruta in (RUTA_MODULO, RUTA_SVM, RUTA_INTEGRACION):
     if not ruta.is_file():
         st.error(f"Falta el archivo requerido: {ruta.name}")
         st.stop()
@@ -65,6 +67,12 @@ def cargar_asistente():
     mab.normalizar_texto = normalizar_texto
     mab.tokenizar = tokenizar
     mab.modelo_svm = joblib.load(RUTA_SVM)
+    if not RUTA_RESNET.is_file():
+        with st.spinner("Descargando el modelo de imágenes desde GitHub (90 MB)…"):
+            try:
+                urllib.request.urlretrieve(URL_RESNET, RUTA_RESNET)
+            except Exception as exc:
+                raise RuntimeError(f"No se pudo descargar el modelo de imágenes desde GitHub: {exc}") from exc
     mab.modelo_resnet = load_model(RUTA_RESNET, compile=False)
     mab.categorias_imagen = ["tarjetas_bancarias", "documentos_bancarios", "capturas_banca_digital"]
     mab.preprocess_input = preprocess_input

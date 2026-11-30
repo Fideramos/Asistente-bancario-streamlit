@@ -208,6 +208,7 @@ def cargar_asistente():
         }
 
     mab.clasificar_imagen = clasificar_imagen
+    namespace["clasificar_imagen"] = clasificar_imagen
 
     def evaluar_coincidencia_multimodal(intencion, categoria_imagen):
         relaciones = {
@@ -248,6 +249,7 @@ def cargar_asistente():
         return "sin_coincidencia_clara"
 
     mab.evaluar_coincidencia_multimodal = evaluar_coincidencia_multimodal
+    namespace["evaluar_coincidencia_multimodal"] = evaluar_coincidencia_multimodal
 
     return mab
 
